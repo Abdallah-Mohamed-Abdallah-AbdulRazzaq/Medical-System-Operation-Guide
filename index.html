@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل النظام الطبي الشامل + قاعدة البيانات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#0f766e', // Teal 700
+                        secondary: '#1e293b', // Slate 800
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #f8fafc; scroll-behavior: smooth; }
+        .code-box { direction: ltr; text-align: left; font-family: 'Fira Code', monospace; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .phase-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .phase-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-72 bg-secondary text-white flex-shrink-0 hidden md:flex flex-col overflow-y-auto">
+            <div class="p-6 border-b border-slate-700 bg-slate-900 sticky top-0 z-10">
+                <h1 class="text-xl font-bold text-teal-400">نظام إدارة العيادات</h1>
+                <p class="text-xs text-slate-400 mt-2">دليل التشغيل + SQL</p>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-8">
+                <div>
+                    <h3 class="text-xs font-bold text-slate-500 uppercase px-2 mb-2">رحلة النظام (Story)</h3>
+                    <a href="#intro" class="flex items-center gap-3 px-3 py-2 rounded hover:bg-slate-700 transition text-sm text-slate-300 hover:text-white mb-1"><i class="fas fa-home w-5"></i> المقدمة</a>
+                    <a href="#phase-1" class="flex items-center gap-3 px-3 py-2 rounded hover:bg-slate-700 transition text-sm text-slate-300 hover:text-white mb-1"><i class="fas fa-user-md w-5"></i> 1. إعداد الطبيب</a>
+                    <a href="#phase-2" class="flex items-center gap-3 px-3 py-2 rounded hover:bg-slate-700 transition text-sm text-slate-300 hover:text-white mb-1"><i class="fas fa-calendar-check w-5"></i> 2. خوارزمية الحجز</a>
+                    <a href="#phase-3" class="flex items-center gap-3 px-3 py-2 rounded hover:bg-slate-700 transition text-sm text-slate-300 hover:text-white mb-1"><i class="fas fa-notes-medical w-5"></i> 3. الزيارة الطبية</a>
+                    <a href="#phase-4" class="flex items-center gap-3 px-3 py-2 rounded hover:bg-slate-700 transition text-sm text-slate-300 hover:text-white mb-1"><i class="fas fa-pills w-5"></i> 4. الوصفات الطبية</a>
+                </div>
+
+                <div>
+                    <h3 class="text-xs font-bold text-slate-500 uppercase px-2 mb-2">قاعدة البيانات (13 جدول)</h3>
+                    <a href="#db-group-1" class="flex items-center gap-3 px-3 py-2 rounded hover:bg-slate-700 transition text-sm text-slate-300 hover:text-white mb-1"><span class="bg-blue-600 w-2 h-2 rounded-full"></span> الأطباء والإعدادات</a>
+                    <a href="#db-group-2" class="flex items-center gap-3 px-3 py-2 rounded hover:bg-slate-700 transition text-sm text-slate-300 hover:text-white mb-1"><span class="bg-purple-600 w-2 h-2 rounded-full"></span> المواعيد والعمليات</a>
+                    <a href="#db-group-3" class="flex items-center gap-3 px-3 py-2 rounded hover:bg-slate-700 transition text-sm text-slate-300 hover:text-white mb-1"><span class="bg-green-600 w-2 h-2 rounded-full"></span> السجلات والوصفات</a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-6 lg:p-12 scroll-smooth">
+            
+            <!-- Hero Section -->
+            <section id="intro" class="max-w-4xl mx-auto mb-16 text-center">
+                <h1 class="text-4xl lg:text-5xl font-extrabold text-slate-900 mb-6 leading-tight">دليل عمل النظام الطبي <br><span class="text-primary">(System Workflow Guide)</span></h1>
+                <p class="text-lg text-slate-600 leading-relaxed">
+                    هذه الوثيقة تشرح دورة حياة النظام الطبي (End-to-End Flow) الذي قمنا ببنائه، مقسمة إلى 4 مراحل رئيسية. هذا هو "المنطق" الذي يسير عليه المشروع.
+                </p>
+                <div class="mt-8 flex justify-center gap-4">
+                    <a href="#phase-1" class="bg-primary text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:bg-teal-800 transition">ابدأ الرحلة</a>
+                    <a href="#db-schema" class="bg-white text-slate-700 border border-slate-300 px-6 py-3 rounded-lg font-bold shadow-sm hover:bg-slate-50 transition">عرض الجداول (SQL)</a>
+                </div>
+            </section>
+
+            <!-- PART 1: The Logic Story -->
+            <div class="max-w-4xl mx-auto space-y-20 relative">
+                <!-- Vertical Line for Timeline Effect -->
+                <div class="absolute right-8 top-0 bottom-0 w-1 bg-slate-200 hidden lg:block z-0"></div>
+
+                <!-- Phase 1 -->
+                <section id="phase-1" class="phase-card bg-white p-8 rounded-2xl shadow-sm border border-slate-200 relative z-10">
+                    <div class="absolute -right-12 top-8 w-10 h-10 bg-blue-500 rounded-full text-white flex items-center justify-center font-bold text-xl border-4 border-slate-50 hidden lg:flex">1</div>
+                    
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4 flex items-center gap-3">
+                        <i class="fas fa-sliders-h text-blue-500"></i>
+                        المرحلة الأولى: إعداد الطبيب
+                    </h2>
+                    <h3 class="text-lg font-semibold text-slate-500 mb-6">(المرونة في المواعيد)</h3>
+                    
+                    <div class="bg-blue-50 border-r-4 border-blue-500 p-4 mb-6">
+                        <strong>الهدف:</strong> تمكين الطبيب من العمل في أماكن مختلفة (عيادة/أونلاين) وبأسعار مختلفة.
+                    </div>
+
+                    <h4 class="text-xl font-bold text-slate-800 mb-3">كيف يعمل اللوجيك؟</h4>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        في السابق، كنا نعتمد على بيانات ثابتة في بروفايل الطبيب. الآن، النظام يعتمد على جدول <code class="bg-slate-100 px-1 rounded text-red-500">doctor_schedules</code> الذي يعمل كـ <strong>"محرك قواعد"</strong>.
+                    </p>
+
+                    <div class="bg-slate-50 rounded-xl p-6 mb-4">
+                        <ol class="list-decimal list-inside space-y-4 text-slate-700">
+                            <li>
+                                <strong>السيناريو:</strong> الطبيب "أحمد" يريد العمل يومي الاثنين والخميس.
+                                <ul class="list-disc list-inside mr-6 mt-2 space-y-1 text-slate-600">
+                                    <li>يوم <strong>الاثنين</strong>: يعمل في عيادته الخاصة، وسعر الكشف 500 جنيه.</li>
+                                    <li>يوم <strong>الخميس</strong>: يعمل من المنزل (أونلاين)، وسعر الكشف 200 جنيه.</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <strong>ماذا يحدث في الخلفية؟</strong>
+                                <ul class="list-disc list-inside mr-6 mt-2 space-y-1 text-slate-600">
+                                    <li>يقوم النظام بإنشاء صفين في جدول <code class="text-sm bg-white border px-1">doctor_schedules</code>:</li>
+                                    <li class="mr-6 text-sm font-mono text-blue-700 bg-blue-100 p-2 rounded block mt-1 w-fit">الصف الأول: day=Monday, clinic_id=1, price=500</li>
+                                    <li class="mr-6 text-sm font-mono text-purple-700 bg-purple-100 p-2 rounded block mt-1 w-fit">الصف الثاني: day=Thursday, clinic_id=NULL, price=200</li>
+                                </ul>
+                            </li>
+                        </ol>
+                    </div>
+                    <p class="font-bold text-green-700 text-center bg-green-50 p-3 rounded-lg border border-green-200">
+                        النتيجة: أصبح النظام يعرف "أين" و"بكم" يعمل الطبيب في كل يوم بشكل منفصل.
+                    </p>
+                </section>
+
+                <!-- Phase 2 -->
+                <section id="phase-2" class="phase-card bg-white p-8 rounded-2xl shadow-sm border border-slate-200 relative z-10">
+                    <div class="absolute -right-12 top-8 w-10 h-10 bg-purple-500 rounded-full text-white flex items-center justify-center font-bold text-xl border-4 border-slate-50 hidden lg:flex">2</div>
+                    
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4 flex items-center gap-3">
+                        <i class="fas fa-brain text-purple-500"></i>
+                        المرحلة الثانية: خوارزمية الحجز
+                    </h2>
+                    <h3 class="text-lg font-semibold text-slate-500 mb-6">(Availability Engine)</h3>
+
+                    <div class="bg-purple-50 border-r-4 border-purple-500 p-4 mb-6">
+                        <strong>الهدف:</strong> كيف يعرف النظام أن الساعة 10:30 متاحة والساعة 11:00 محجوزة؟
+                    </div>
+
+                    <p class="text-slate-600 mb-4">هذا هو الجزء الأصعب (Challenge)، ونقوم بحله بخوارزمية <strong>"القاعدة والاستثناء"</strong>:</p>
+
+                    <h4 class="text-xl font-bold text-slate-800 mb-4">الخطوات التي ينفذها النظام عندما يبحث المريض عن موعد:</h4>
+                    
+                    <div class="space-y-4">
+                        <!-- Step 1 -->
+                        <div class="flex gap-4">
+                            <div class="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center font-bold text-slate-600 flex-shrink-0">1</div>
+                            <div>
+                                <strong class="text-slate-800">جلب القاعدة العامة (The Rule):</strong>
+                                <p class="text-slate-600 text-sm mt-1">النظام يسأل جدول `doctor_schedules`: "ما هي مواعيد د. أحمد يوم الاثنين؟"</p>
+                                <p class="text-green-600 text-sm font-bold">الرد: يعمل من 09:00 صباحاً إلى 12:00 ظهراً. مدة الكشف 30 دقيقة.</p>
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="flex gap-4">
+                            <div class="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center font-bold text-slate-600 flex-shrink-0">2</div>
+                            <div>
+                                <strong class="text-slate-800">تقطيع الوقت (Time Slicing):</strong>
+                                <p class="text-slate-600 text-sm mt-1">يقوم النظام (برمجياً) بتقسيم هذه الفترة إلى شرائح:</p>
+                                <div class="flex gap-2 mt-2 flex-wrap">
+                                    <span class="bg-slate-100 px-2 py-1 rounded text-xs border">09:00 - 09:30</span>
+                                    <span class="bg-slate-100 px-2 py-1 rounded text-xs border">09:30 - 10:00</span>
+                                    <span class="bg-slate-100 px-2 py-1 rounded text-xs border">10:00 - 10:30</span>
+                                    <span class="bg-slate-100 px-2 py-1 rounded text-xs border">10:30 - 11:00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="flex gap-4">
+                            <div class="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center font-bold text-slate-600 flex-shrink-0">3</div>
+                            <div>
+                                <strong class="text-slate-800">فحص الاستثناءات (The Exception Check):</strong>
+                                <p class="text-slate-600 text-sm mt-1">الآن، النظام يذهب لجدول `appointments` (الحجوزات الفعلية) ويسأل: "هل يوجد أي حجز مؤكد لهذا الطبيب يوم الاثنين القادم؟"</p>
+                                <p class="text-red-600 text-sm font-bold">الرد: نعم، يوجد حجز الساعة 10:00.</p>
+                            </div>
+                        </div>
+
+                        <!-- Step 4 -->
+                        <div class="flex gap-4">
+                            <div class="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center font-bold text-slate-600 flex-shrink-0">4</div>
+                            <div>
+                                <strong class="text-slate-800">الفلترة والعرض (Filtering):</strong>
+                                <p class="text-slate-600 text-sm mt-1">يقوم النظام بحذف شريحة (10:00) من القائمة. يعرض للمريض باقي المواعيد (09:00، 09:30، 10:30...) كأوقات متاحة.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                        <strong class="text-amber-800 block mb-1">لماذا هذا اللوجيك عبقري؟</strong>
+                        <p class="text-amber-700 text-sm">لأنه لو قام المريض بإلغاء موعده الساعة 10:00، سيتم حذف الحجز من جدول appointments، وفي المرة القادمة سيعود الوقت للظهور تلقائياً دون أي تدخل منك.</p>
+                    </div>
+                </section>
+
+                <!-- Phase 3 -->
+                <section id="phase-3" class="phase-card bg-white p-8 rounded-2xl shadow-sm border border-slate-200 relative z-10">
+                    <div class="absolute -right-12 top-8 w-10 h-10 bg-green-500 rounded-full text-white flex items-center justify-center font-bold text-xl border-4 border-slate-50 hidden lg:flex">3</div>
+                    
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4 flex items-center gap-3">
+                        <i class="fas fa-notes-medical text-green-500"></i>
+                        المرحلة الثالثة: الزيارة الطبية
+                    </h2>
+                    <h3 class="text-lg font-semibold text-slate-500 mb-6">(The Medical Visit)</h3>
+
+                    <div class="bg-green-50 border-r-4 border-green-500 p-4 mb-6">
+                        <strong>الهدف:</strong> توثيق ما حدث داخل الغرفة (أو مكالمة الفيديو).
+                    </div>
+
+                    <ul class="space-y-4 text-slate-700">
+                        <li class="flex items-start gap-3">
+                            <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                            <div>
+                                <strong>بدء الزيارة:</strong>
+                                <p class="text-sm text-slate-600">بمجرد دخول المريض، يقوم الطبيب بفتح "ملف زيارة". النظام ينشئ صفاً جديداً في جدول <code class="bg-slate-100 text-xs px-1">medical_records</code> ويربطه بالموعد.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                            <div>
+                                <strong>تسجيل البيانات:</strong>
+                                <p class="text-sm text-slate-600 mb-1">الطبيب يدخل الضغط والوزن -> تخزن في عمود <code class="bg-slate-100 text-xs px-1">vital_signs</code> بصيغة JSON (للمرونة).</p>
+                                <p class="text-sm text-slate-600">الطبيب يكتب التشخيص ("التهاب حلق") -> يخزن في جدول <code class="bg-slate-100 text-xs px-1">medical_record_translations</code> (لدعم اللغات).</p>
+                            </div>
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- Phase 4 -->
+                <section id="phase-4" class="phase-card bg-white p-8 rounded-2xl shadow-sm border border-slate-200 relative z-10">
+                    <div class="absolute -right-12 top-8 w-10 h-10 bg-orange-500 rounded-full text-white flex items-center justify-center font-bold text-xl border-4 border-slate-50 hidden lg:flex">4</div>
+                    
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4 flex items-center gap-3">
+                        <i class="fas fa-prescription-bottle-alt text-orange-500"></i>
+                        المرحلة الرابعة: السحر في الوصفات الطبية
+                    </h2>
+                    <h3 class="text-lg font-semibold text-slate-500 mb-6">(Prescription Templates)</h3>
+
+                    <div class="bg-orange-50 border-r-4 border-orange-500 p-4 mb-6">
+                        <strong>الهدف:</strong> تسريع كتابة العلاج من 3 دقائق إلى 3 ثوانٍ.
+                        <br>
+                        <span class="text-sm text-orange-800">هنا تظهر قوة الجداول الثلاثة التي أضفناها (medications, templates, prescriptions).</span>
+                    </div>
+
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <h4 class="font-bold text-slate-800 mb-3">السيناريو:</h4>
+                        <p class="text-slate-600 mb-4">الطبيب اكتشف أن المريض يعاني من "برد شديد". بدلاً من البحث عن دواء "بنادول" ثم دواء "فيتامين سي" واحداً تلو الآخر:</p>
+                        
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 p-3 bg-white rounded shadow-sm border border-slate-100">
+                                <span class="font-bold text-orange-500">1. الحدث:</span>
+                                <span>الطبيب يضغط زر "استخدام قالب البرد".</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 bg-white rounded shadow-sm border border-slate-100">
+                                <span class="font-bold text-orange-500">2. العملية:</span>
+                                <span>النظام يذهب لجدول <code class="text-xs">prescription_template_items</code> الخاص بهذا القالب. يجد فيه دوائين (بنادول + فيتامين سي).</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 bg-white rounded shadow-sm border border-slate-100">
+                                <span class="font-bold text-orange-500">3. التنفيذ:</span>
+                                <span class="text-sm">يقوم النظام بنسخ البيانات وصبها في جدول <code class="text-xs">prescriptions</code>. يتم تخزين ID للربط واسم الدواء كنص للتاريخ.</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Summary -->
+                <section class="bg-slate-800 text-white p-8 rounded-2xl shadow-lg relative z-10 text-center">
+                    <h2 class="text-2xl font-bold mb-6">ملخص تدفق البيانات (Data Flow Summary)</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 text-sm">
+                        <div class="bg-slate-700 p-4 rounded">1. إعداد<br><span class="text-slate-400 text-xs">Schedules</span></div>
+                        <div class="hidden md:block text-slate-500 pt-4"><i class="fas fa-arrow-left"></i></div>
+                        <div class="bg-slate-700 p-4 rounded">2. بحث<br><span class="text-slate-400 text-xs">Algorithm</span></div>
+                        <div class="hidden md:block text-slate-500 pt-4"><i class="fas fa-arrow-left"></i></div>
+                        <div class="bg-slate-700 p-4 rounded">3. حجز<br><span class="text-slate-400 text-xs">Appointments</span></div>
+                        <div class="hidden md:block text-slate-500 pt-4"><i class="fas fa-arrow-left"></i></div>
+                        <div class="bg-slate-700 p-4 rounded">4. زيارة<br><span class="text-slate-400 text-xs">Records</span></div>
+                        <div class="hidden md:block text-slate-500 pt-4"><i class="fas fa-arrow-left"></i></div>
+                        <div class="bg-slate-700 p-4 rounded">5. علاج<br><span class="text-slate-400 text-xs">Templates</span></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- PART 2: THE DATABASE SCHEMA -->
+            <div id="db-schema" class="max-w-7xl mx-auto mt-32 pt-16 border-t-2 border-slate-200">
+                <h2 class="text-4xl font-bold text-slate-900 mb-8 text-center">مخطط قاعدة البيانات (13 جدول)</h2>
+                
+                <!-- GROUP 1: Identity & Setup -->
+                <div id="db-group-1" class="mb-16">
+                    <h3 class="text-2xl font-bold text-blue-700 mb-4 border-b pb-2 flex items-center gap-2">
+                        <span class="bg-blue-600 w-3 h-3 rounded-full"></span> 
+                        المجموعة الأولى: هوية الطبيب وإعداداته
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                        <!-- Table 1: Doctors -->
+                        <div class="bg-white rounded-lg shadow-sm border border-slate-300 overflow-hidden">
+                            <div class="bg-slate-100 px-4 py-3 border-b border-slate-300 flex justify-between">
+                                <h4 class="font-bold text-slate-700">1. doctors</h4>
+                                <span class="text-xs bg-slate-200 px-2 py-1 rounded">Auth & Account</span>
+                            </div>
+                            <div class="p-4 text-sm text-slate-600 border-b border-slate-100">
+                                الجدول الأساسي للحساب، يحتوي على بيانات الدخول (Email/Pass) وحالة الحساب والـ OTP.
+                            </div>
+                            <div class="code-box bg-slate-900 text-slate-300 p-4 text-xs overflow-x-auto">
+<pre>CREATE TABLE `doctors` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `uuid` varchar(36) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `phone` varchar(20) DEFAULT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `status` enum('active','inactive','suspended','pending_verification'),
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `current_subscription_id` int DEFAULT NULL,
+  /* أعمدة التحقق والأمان OTP ... */
+  PRIMARY KEY (`id`)
+);</pre>
+                            </div>
+                        </div>
+
+                        <!-- Table 2: Doctor Profiles -->
+                        <div class="bg-white rounded-lg shadow-sm border border-slate-300 overflow-hidden">
+                            <div class="bg-slate-100 px-4 py-3 border-b border-slate-300 flex justify-between">
+                                <h4 class="font-bold text-slate-700">2. doctor_profiles</h4>
+                                <span class="text-xs bg-slate-200 px-2 py-1 rounded">Public Info</span>
+                            </div>
+                            <div class="p-4 text-sm text-slate-600 border-b border-slate-100">
+                                الملف التعريفي العام (تم حذف الأسعار والمواعيد منه). يحتوي على التقييم، الخبرة، ورقم الرخصة.
+                            </div>
+                            <div class="code-box bg-slate-900 text-slate-300 p-4 text-xs overflow-x-auto">
+<pre>CREATE TABLE `doctor_profiles` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `doctor_id` int NOT NULL,
+  `license_number` varchar(100) NOT NULL,
+  `years_of_experience` int NOT NULL,
+  `rating_average` decimal(3,2) DEFAULT '0.00',
+  `is_verified` tinyint(1) DEFAULT '0',
+  `approval_status` enum('pending','approved','rejected'),
+  PRIMARY KEY (`id`),
+  FOREIGN KEY (`doctor_id`) REFERENCES `doctors` (`id`)
+);</pre>
+                            </div>
+                        </div>
+
+                        <!-- Table 3: Doctor Profile Translations -->
+                        <div class="bg-white rounded-lg shadow-sm border border-slate-300 overflow-hidden">
+                            <div class="bg-slate-100 px-4 py-3 border-b border-slate-300 flex justify-between">
+                                <h4 class="font-bold text-slate-700">3. doctor_profile_translations</h4>
+                                <span class="text-xs bg-slate-200 px-2 py-1 rounded">Localization</span>
+                            </div>
+                            <div class="p-4 text-sm text-slate-600 border-b border-slate-100">
+                                يحتوي على اسم الطبيب والنبذة التعريفية بلغات متعددة (عربي/إنجليزي).
+                            </div>
+                            <div class="code-box bg-slate-900 text-slate-300 p-4 text-xs overflow-x-auto">
+<pre>CREATE TABLE `doctor_profile_translations` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `doctor_profile_id` int NOT NULL,
+  `language_code` varchar(10) NOT NULL,
+  `full_name` varchar(300) DEFAULT NULL,
+  `biography` text,
+  PRIMARY KEY (`id`)
+);</pre>
+                            </div>
+                        </div>
+
+                        <!-- Table 4: Clinics -->
+                        <div class="bg-white rounded-lg shadow-sm border border-slate-300 overflow-hidden">
+                            <div class="bg-slate-100 px-4 py-3 border-b border-slate-300 flex justify-between">
+                                <h4 class="font-bold text-slate-700">4. clinics</h4>
+                                <span class="text-xs bg-slate-200 px-2 py-1 rounded">Locations</span>
+                            </div>
+                            <div class="p-4 text-sm text-slate-600 border-b border-slate-100">
+                                أماكن العمل الفعلية للطبيب. تستخدم لتحديد موقع الحجز إذا لم يكن أونلاين.
+                            </div>
+                            <div class="code-box bg-slate-900 text-slate-300 p-4 text-xs overflow-x-auto">
+<pre>CREATE TABLE `clinics` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `doctor_id` int NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `address_line_1` varchar(255) NOT NULL,
+  `latitude` decimal(10,8) DEFAULT NULL,
+  `longitude` decimal(11,8) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+);</pre>
+                            </div>
+                        </div>
+
+                        <!-- Table 5: Doctor Schedules (NEW) -->
+                        <div class="bg-white rounded-lg shadow-sm border-2 border-primary overflow-hidden col-span-1 xl:col-span-2">
+                            <div class="bg-primary text-white px-4 py-3 border-b border-teal-800 flex justify-between">
+                                <h4 class="font-bold">5. doctor_schedules (الجديد)</h4>
+                                <span class="text-xs bg-teal-800 px-2 py-1 rounded">Availability Engine</span>
+                            </div>
+                            <div class="p-4 text-sm text-slate-600 border-b border-slate-100 bg-teal-50">
+                                <strong>الهدف:</strong> تحديد متى وأين وبكم يعمل الطبيب. يدعم الأونلاين (clinic_id=NULL) والعيادات.
+                            </div>
+                            <div class="code-box bg-slate-900 text-teal-300 p-4 text-xs overflow-x-auto">
+<pre>CREATE TABLE `doctor_schedules` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `doctor_id` int NOT NULL,
+  `clinic_id` int DEFAULT NULL, /* NULL means Online */
+  `day_of_week` enum('saturday','sunday','monday'...) NOT NULL,
+  `start_time` time NOT NULL,
+  `end_time` time NOT NULL,
+  `session_price` decimal(10,2) NOT NULL,
+  `session_duration` int NOT NULL DEFAULT '30',
+  `consultation_type` enum('online', 'in_clinic') NOT NULL,
+  `is_active` tinyint(1) DEFAULT '1',
+  PRIMARY KEY (`id`)
+);</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GROUP 2: Booking -->
+                <div id="db-group-2" class="mb-16">
+                    <h3 class="text-2xl font-bold text-purple-700 mb-4 border-b pb-2 flex items-center gap-2">
+                        <span class="bg-purple-600 w-3 h-3 rounded-full"></span> 
+                        المجموعة الثانية: المواعيد والعمليات
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                        <!-- Table 6: Appointments -->
+                        <div class="bg-white rounded-lg shadow-sm border border-slate-300 overflow-hidden">
+                            <div class="bg-slate-100 px-4 py-3 border-b border-slate-300 flex justify-between">
+                                <h4 class="font-bold text-slate-700">6. appointments</h4>
+                                <span class="text-xs bg-slate-200 px-2 py-1 rounded">Core Transaction</span>
+                            </div>
+                            <div class="p-4 text-sm text-slate-600 border-b border-slate-100">
+                                جدول الحجوزات الفعلي. وجود صف هنا يعني أن هذا الوقت محجوز (الاستثناء من القاعدة).
+                            </div>
+                            <div class="code-box bg-slate-900 text-slate-300 p-4 text-xs overflow-x-auto">
+<pre>CREATE TABLE `appointments` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `uuid` varchar(36) NOT NULL,
+  `patient_id` int NOT NULL,
+  `doctor_id` int NOT NULL,
+  `clinic_id` int DEFAULT NULL,
+  `scheduled_date` date NOT NULL,
+  `scheduled_time` time NOT NULL,
+  `status` enum('pending','confirmed','cancelled'...) DEFAULT 'pending',
+  `consultation_fee` decimal(10,2) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_doctor_date` (`doctor_id`,`scheduled_date`) /* Critical for performance */
+);</pre>
+                            </div>
+                        </div>
+
+                        <!-- Table 7: Appointment Translations -->
+                        <div class="bg-white rounded-lg shadow-sm border border-slate-300 overflow-hidden">
+                            <div class="bg-slate-100 px-4 py-3 border-b border-slate-300 flex justify-between">
+                                <h4 class="font-bold text-slate-700">7. appointment_translations</h4>
+                                <span class="text-xs bg-slate-200 px-2 py-1 rounded">Notes</span>
+                            </div>
+                            <div class="p-4 text-sm text-slate-600 border-b border-slate-100">
+                                ملاحظات الموعد أو سبب الإلغاء بلغات متعددة.
+                            </div>
+                            <div class="code-box bg-slate-900 text-slate-300 p-4 text-xs overflow-x-auto">
+<pre>CREATE TABLE `appointment_translations` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `appointment_id` int NOT NULL,
+  `language_code` varchar(10) NOT NULL,
+  `notes` text,
+  `cancellation_reason` text,
+  PRIMARY KEY (`id`)
+);</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GROUP 3: Clinical & Pharmacy -->
+                <div id="db-group-3" class="mb-16">
+                    <h3 class="text-2xl font-bold text-green-700 mb-4 border-b pb-2 flex items-center gap-2">
+                        <span class="bg-green-600 w-3 h-3 rounded-full"></span> 
+                        المجموعة الثالثة: السجلات الطبية والصيدلية
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                        <!-- Table 8: Medical Records -->
+                        <div class="bg-white rounded-lg shadow-sm border border-slate-300 overflow-hidden">
+                            <div class="bg-slate-100 px-4 py-3 border-b border-slate-300 flex justify-between">
+                                <h4 class="font-bold text-slate-700">8. medical_records</h4>
+                                <span class="text-xs bg-slate-200 px-2 py-1 rounded">Visit File</span>
+                            </div>
+                            <div class="p-4 text-sm text-slate-600 border-b border-slate-100">
+                                الملف الطبي للزيارة. يحتوي على العلامات الحيوية (JSON) ولا يحتوي على نصوص طويلة.
+                            </div>
+                            <div class="code-box bg-slate-900 text-slate-300 p-4 text-xs overflow-x-auto">
+<pre>CREATE TABLE `medical_records` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `appointment_id` int NOT NULL,
+  `patient_id` int NOT NULL,
+  `doctor_id` int NOT NULL,
+  `vital_signs` json DEFAULT NULL, /* BP, Weight, etc */
+  `record_status` enum('draft','final','amended'),
+  PRIMARY KEY (`id`)
+);</pre>
+                            </div>
+                        </div>
+
+                        <!-- Table 9: Medical Record Translations -->
+                        <div class="bg-white rounded-lg shadow-sm border border-slate-300 overflow-hidden">
+                            <div class="bg-slate-100 px-4 py-3 border-b border-slate-300 flex justify-between">
+                                <h4 class="font-bold text-slate-700">9. medical_record_translations</h4>
+                                <span class="text-xs bg-slate-200 px-2 py-1 rounded">Diagnosis</span>
+                            </div>
+                            <div class="p-4 text-sm text-slate-600 border-b border-slate-100">
+                                تفاصيل التشخيص والعلاج والشكوى (Text) لدعم اللغات.
+                            </div>
+                            <div class="code-box bg-slate-900 text-slate-300 p-4 text-xs overflow-x-auto">
+<pre>CREATE TABLE `medical_record_translations` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `medical_record_id` int NOT NULL,
+  `chief_complaint` text,
+  `diagnosis` text,
+  `treatment_plan` text,
+  PRIMARY KEY (`id`)
+);</pre>
+                            </div>
+                        </div>
+
+                        <!-- Table 10: Medications -->
+                        <div class="bg-white rounded-lg shadow-sm border border-slate-300 overflow-hidden">
+                            <div class="bg-slate-100 px-4 py-3 border-b border-slate-300 flex justify-between">
+                                <h4 class="font-bold text-slate-700">10. medications</h4>
+                                <span class="text-xs bg-slate-200 px-2 py-1 rounded">Master Data</span>
+                            </div>
+                            <div class="p-4 text-sm text-slate-600 border-b border-slate-100">
+                                مخزن الأدوية الرئيسي. يحتوي على الاسم (عربي/إنجليزي) والجرعات المتاحة.
+                            </div>
+                            <div class="code-box bg-slate-900 text-slate-300 p-4 text-xs overflow-x-auto">
+<pre>CREATE TABLE `medications` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `name_ar` varchar(255) NOT NULL,
+  `name_en` varchar(255) NOT NULL,
+  `available_dosages` json DEFAULT NULL,
+  `is_active` tinyint(1) DEFAULT '1',
+  PRIMARY KEY (`id`)
+);</pre>
+                            </div>
+                        </div>
+
+                        <!-- Table 11: Prescription Templates -->
+                        <div class="bg-white rounded-lg shadow-sm border border-slate-300 overflow-hidden">
+                            <div class="bg-slate-100 px-4 py-3 border-b border-slate-300 flex justify-between">
+                                <h4 class="font-bold text-slate-700">11. prescription_templates</h4>
+                                <span class="text-xs bg-slate-200 px-2 py-1 rounded">Productivity</span>
+                            </div>
+                            <div class="p-4 text-sm text-slate-600 border-b border-slate-100">
+                                عناوين القوالب الجاهزة (مثلاً: بروتوكول علاج البرد).
+                            </div>
+                            <div class="code-box bg-slate-900 text-slate-300 p-4 text-xs overflow-x-auto">
+<pre>CREATE TABLE `prescription_templates` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `doctor_id` int NOT NULL,
+  `template_name` varchar(255) NOT NULL,
+  `usage_count` int DEFAULT '0',
+  PRIMARY KEY (`id`)
+);</pre>
+                            </div>
+                        </div>
+
+                        <!-- Table 12: Prescription Template Items -->
+                        <div class="bg-white rounded-lg shadow-sm border border-slate-300 overflow-hidden">
+                            <div class="bg-slate-100 px-4 py-3 border-b border-slate-300 flex justify-between">
+                                <h4 class="font-bold text-slate-700">12. prescription_template_items</h4>
+                                <span class="text-xs bg-slate-200 px-2 py-1 rounded">Template Details</span>
+                            </div>
+                            <div class="p-4 text-sm text-slate-600 border-b border-slate-100">
+                                الأدوية الموجودة داخل كل قالب مع جرعاتها الافتراضية.
+                            </div>
+                            <div class="code-box bg-slate-900 text-slate-300 p-4 text-xs overflow-x-auto">
+<pre>CREATE TABLE `prescription_template_items` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `template_id` int NOT NULL,
+  `medication_id` int NOT NULL,
+  `default_dosage` varchar(100) NOT NULL,
+  PRIMARY KEY (`id`)
+);</pre>
+                            </div>
+                        </div>
+
+                        <!-- Table 13: Prescriptions -->
+                        <div class="bg-white rounded-lg shadow-sm border-2 border-orange-400 overflow-hidden">
+                            <div class="bg-orange-50 px-4 py-3 border-b border-orange-200 flex justify-between">
+                                <h4 class="font-bold text-orange-800">13. prescriptions (المعدل)</h4>
+                                <span class="text-xs bg-orange-200 text-orange-800 px-2 py-1 rounded">Final Output</span>
+                            </div>
+                            <div class="p-4 text-sm text-slate-600 border-b border-slate-100">
+                                الوصفة النهائية للمريض. يربط الدواء (ID) ويحفظ الاسم (Snapshot) للتاريخ.
+                            </div>
+                            <div class="code-box bg-slate-900 text-orange-300 p-4 text-xs overflow-x-auto">
+<pre>CREATE TABLE `prescriptions` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `medical_record_id` int NOT NULL,
+  `medication_id` int DEFAULT NULL, /* Link to master data */
+  `medication_name` varchar(200) NOT NULL, /* Snapshot */
+  `dosage` varchar(100) NOT NULL,
+  `status` enum('active','filled','expired') DEFAULT 'active',
+  PRIMARY KEY (`id`),
+  FOREIGN KEY (`medication_id`) REFERENCES `medications`(`id`)
+);</pre>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+</body>
+</html>
